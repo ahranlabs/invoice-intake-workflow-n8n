@@ -1,0 +1,1974 @@
+{
+  "id": "InvoiceIntake001",
+  "name": "Invoice intake: email to AP register (sample)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Invoice intake: email to AP register\n\n## Reads every new email in the accounts payable mailbox and adds complete invoices to the register.\n## Anything unclear goes to a person, with a form that is already filled in as far as possible.\n## **Sample build.** All vendors, emails and amounts are invented.",
+        "height": 256,
+        "width": 1600,
+        "color": 7
+      },
+      "id": "d249b512-3506-5951-a225-a353dc88944e",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -432
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Set up (run once)",
+        "height": 256,
+        "width": 624,
+        "color": 7
+      },
+      "id": "ffabdeaf-fe66-5de3-844f-7ce2f1dcde29",
+      "name": "Set up",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1536,
+        -432
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## &emsp;&emsp;&ensp;&thinsp;1. Intake\n### &emsp;&emsp;&emsp;&emsp;One email at a time, so a second copy of an invoice is caught even when both arrive together.",
+        "height": 576,
+        "width": 2256,
+        "color": 5
+      },
+      "id": "4de221a4-fc5f-5435-9b52-fd5b66cf5199",
+      "name": "Intake",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## &emsp;&emsp;&ensp;&thinsp;2. Review by a person\n### &emsp;&emsp;&emsp;&emsp;Every open question waits in its own run. After a day without an answer, a reminder goes out. If an answer can't be saved, the form comes back with the reason.",
+        "height": 368,
+        "width": 2256,
+        "color": 4
+      },
+      "id": "fd1c1942-072b-59f6-83d1-f6bc1e7df34f",
+      "name": "Review",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## &emsp;&emsp;&ensp;&thinsp;3. Excel register\n### &emsp;&emsp;&emsp;&emsp;Saved again after every run and every review.",
+        "height": 312,
+        "width": 1296,
+        "color": 6
+      },
+      "id": "ca7ec566-6dce-5957-8b66-0e689084f0f3",
+      "name": "Excel",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        864
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## &emsp;&emsp;&ensp;&thinsp;4. Errors\n### &emsp;&emsp;&emsp;&emsp;A failed step is logged, and the AP lead gets an email that says what to do.",
+        "height": 312,
+        "width": 928,
+        "color": 3
+      },
+      "id": "75d227cc-ae00-59fa-9b3f-429247689b67",
+      "name": "Errors",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1232,
+        864
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "6e667c9c-73c4-5490-b495-ed61f03140b6",
+      "name": "Set up (run once)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        -336
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "AP register",
+        "columns": {
+          "column": [
+            {
+              "name": "received",
+              "type": "string"
+            },
+            {
+              "name": "vendor",
+              "type": "string"
+            },
+            {
+              "name": "invoice_no",
+              "type": "string"
+            },
+            {
+              "name": "po_no",
+              "type": "string"
+            },
+            {
+              "name": "amount",
+              "type": "number"
+            },
+            {
+              "name": "currency",
+              "type": "string"
+            },
+            {
+              "name": "due_date",
+              "type": "string"
+            },
+            {
+              "name": "status",
+              "type": "string"
+            },
+            {
+              "name": "note",
+              "type": "string"
+            },
+            {
+              "name": "checked_by",
+              "type": "string"
+            },
+            {
+              "name": "subject",
+              "type": "string"
+            },
+            {
+              "name": "email_text",
+              "type": "string"
+            },
+            {
+              "name": "email_id",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "id": "8ed59ab0-1521-5fc2-9a84-44449e270eb7",
+      "name": "Create the AP register",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1792,
+        -336
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "Run log",
+        "columns": {
+          "column": [
+            {
+              "name": "run",
+              "type": "string"
+            },
+            {
+              "name": "result",
+              "type": "string"
+            },
+            {
+              "name": "detail",
+              "type": "string"
+            },
+            {
+              "name": "subject",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "id": "977087bb-effe-59c8-9040-361911037474",
+      "name": "Create the run log",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1984,
+        -336
+      ]
+    },
+    {
+      "parameters": {
+        "mailbox": "INBOX",
+        "postProcessAction": "read",
+        "format": "resolved",
+        "dataPropertyAttachmentsPrefixName": "attachment_",
+        "options": {
+          "trackLastMessageId": false
+        }
+      },
+      "id": "77f5282b-6c7a-5bae-97aa-f0eaac3c1d64",
+      "name": "New invoice email",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "imap": {
+          "id": "TestMailboxRead1",
+          "name": "Test mailbox (read)"
+        }
+      },
+      "notes": "AP mailbox",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "45ed80e5-7953-52b0-b672-d8a5312e5ff6",
+      "name": "One email at a time",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        208,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "// Reads one invoice email. A detail that is missing or not certain stays empty, so the\n// invoice goes to a person instead of being guessed.\n\nconst DEFAULT_CURRENCY = 'CAD'; // CAD or USD, for an amount that only says \"$\"\n\nconst mail = $json;\nconst sender = mail.from?.value?.[0] ?? {};\nconst subject = (mail.subject ?? '').trim();\nconst received = mail.date ? DateTime.fromISO(mail.date) : $now;\n\n// Until the email itself names the vendor: the sender's name, else the web domain.\nconst senderName =\n  (sender.name ?? '').replace(/\\s*\\b(?:billing|accounts|ar|invoices?)\\b.*$/i, '').trim() ||\n  (sender.address ?? '').split('@').pop().split('.')[0].split('-')\n    .map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');\n\nconst found = { vendor: senderName, invoice_no: '', po_no: '', amount: null, currency: '', due_date: '' };\nconst notes = [];\nconst plain = (mail.text ?? '').trim();\nlet html = '';\n\n// ---------------------------------------------------------------- text and dates\n\nfunction htmlToText(source) {\n  const names = {\n    nbsp: '\\u00a0', ensp: '\\u2002', emsp: '\\u2003', thinsp: '\\u2009', shy: '', zwnj: '', zwj: '', amp: '&', lt: '<', gt: '>',\n    quot: '\"', apos: \"'\", lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', ndash: '–', mdash: '—', minus: '−',\n    dollar: '$', euro: '€', pound: '£', times: '×', bull: '•', hellip: '…', copy: '©', reg: '®', trade: '™',\n  };\n  const accents = { grave: '\\u0300', acute: '\\u0301', circ: '\\u0302', tilde: '\\u0303', uml: '\\u0308', cedil: '\\u0327' };\n  const decode = (code) => code\n    .replace(/<[^<>]+>/g, ' ')\n    .replace(/&#(\\d+);/g, (all, code) => String.fromCodePoint(Number(code)))\n    .replace(/&#x([0-9a-f]+);/gi, (all, code) => String.fromCodePoint(parseInt(code, 16)))\n    .replace(/&([a-z])(grave|acute|circ|tilde|uml|cedil);/gi, (all, letter, accent) => (letter + accents[accent.toLowerCase()]).normalize())\n    .replace(/&([a-z]+);/g, (all, name) => names[name] ?? all);\n  // One row of a table. Cells with one line stand side by side. A cell that holds several values is read line by\n  // line, together with the labels in the cell before it.\n  const readRow = (row) => {\n    const parts = [[]];\n    for (const cell of row.split('\\t').filter((text) => text.trim())) {\n      const lines = cell.split('\\n').map((line) => line.trim());\n      const [last, full] = [parts.at(-1), lines].map((part) => part.filter(Boolean));\n      if (last.length === full.length && (full.length === 1 || /\\d/.test(full[0]))) {\n        parts[parts.length - 1] = last.map((line, i) => `${line}\\t${full[i]}`);\n      } else parts.push(lines);\n    }\n    return parts.flat().join('\\n').trim();\n  };\n  return source\n    .replace(/<(script|style)\\b[\\s\\S]*?(?:<\\/\\1>|$)|<!--[\\s\\S]*?(?:-->|$)/gi, ' ') // nobody sees these parts\n    .replace(/\\s+/g, ' ') // a line break in HTML code is only a space\n    .replace(/<\\/t[dh]>/gi, '\\t') // a tab between two cells\n    .replace(/<br\\s*\\/?>|<\\/(?:p|li|div|h\\d)>/gi, '\\n')\n    .split(/<\\/?tr\\b[^<>]*>/i).map((row) => readRow(decode(row))).filter(Boolean).join('\\n')\n    .replace(/ +/g, ' ')\n    .replace(/\\n{3,}/g, '\\n\\n')\n    .trim();\n}\n\nfunction clean(text) {\n  return text\n    .replace(/[\\u200b-\\u200d\\u2060\\ufeff\\u00ad]/g, '') // characters nobody sees\n    .replace(/[^\\S\\n\\t]/g, ' ') // one kind of space\n    .replace(/\\t[ \\t]*/g, '\\t').replace(/\\n\\s*\\n/g, '\\n\\n') // one tab, one empty line\n    .replace(/^(?!.*(?: {2}|\\t))(.{50,}[a-z,]) ?\\n(?=[a-z$\\d])/gm, '$1 ') // a sentence in two lines\n    .replace(/(?<!\\d) {2,}| {2,}(?!\\d)/g, ' ') // one space, but columns of numbers stay apart\n    .replace(/https?:\\/\\/\\S+/g, ' '); // numbers in a web address mean nothing\n}\n\nfunction toDate(text) {\n  const tidy = text.replace(/[.,]/g, ' ').replace(/\\bsept\\b/i, 'Sep').replace(/\\s+/g, ' ').trim();\n  return ['yyyy-M-d', 'MMMM d yyyy', 'MMM d yyyy', 'd MMMM yyyy', 'd MMM yyyy']\n    .map((format) => DateTime.fromFormat(tidy, format, { locale: 'en-US' }))\n    .find((day) => day.isValid);\n}\n\n// ---------------------------------------------------------------- the amount to pay\n\nconst raw = String.raw; // text for a pattern, with every \\ as it is\nconst find = (pattern, flags = 'i') => new RegExp(pattern, flags);\n\n// Every way to write a currency is turned into one code first, \"500 dollars\" into \"500$\" and \"(500.00)\" into \"-500.00)\".\nconst CODE = raw`(?<![A-Za-z])(?:CAD|USD)(?![A-Za-z])`;\nconst SPELLINGS = [\n  ['USD', /\\busd\\b|\\b(?:u\\.?s\\.?|american)[- ]dollars?\\b/gi],\n  ['USD', /\\b(?:U\\.?S\\.?|American) (?:[Ff]unds|FUNDS|[Cc]urrency|CURRENCY)\\b/g],\n  ['USD', /(?<!PAY |OWE |SEND )\\bU\\.?S\\.?(?= ?\\$)/g], // US$500\n  ['USD', /(?<=[\\d$] ?)(?:U\\.?S\\.?|American)(?!\\w| [a-z])/g], // $500 US, but not 200 US gallons\n  ['CAD', /\\bcad\\b|\\bcdn\\b|\\bcanadian[- ](?:dollars?|funds|currency)\\b/gi],\n  ['CAD', /\\bC(?:AN?)?(?= ?\\$)/g],\n  ['$', /(?<=\\d)(?<!\\/100) dollars?\\b/gi],\n  ['-', /\\((?=[\\d,]+\\.\\d\\d\\))/g],\n];\nconst ALL_IN = find(raw`(?:\\bcurrency\\W*|\\b(?:prices|amounts) (?:are |shown )?in )(${CODE})`, 'gi'); // Currency: USD\nconst OTHER_DOLLAR = /[A-Za-z]\\$|\\b(?:AUD|HKD|MXN|NZD|SGD|U\\.?S)\\b/; // A$500\nconst OTHER_COUNTRY = { CAD: /\\bUSA\\b|\\bU\\.S\\b/, USD: /\\bCanada\\b/ };\n\nconst TAX = raw`(?:tax(?:es)?|[ghpq]st|vat)\\b`;\nconst LATER = raw`(?! (?:if\\b|after (?!tax|disc|[ghpq]st)))`; // \"amount due after November 30\" is not what to pay now\n\n// The places where the amount to pay can stand, the best one first:\n//   label    the words in front of the amount\n//   before   words that may stand right before the label. Not \"account balance\": it can be another amount\n//   behind   words that may stand right behind it. Not \"total to date\"\n//   against  if an amount stands next to these words, the label alone does not tell how much to pay\nconst PLACES = [\n  {\n    label: raw`\\b(?:(?:amount|balance|payment|total|net) (?:now )?(?:due|owing|owed|payable|outstanding|remaining|to (?:pay|be paid))`\n      + raw`|(?:due|payable) (?:now|today|(?:up)?on receipt))\\b${LATER}`,\n    before: 'a and the your our this full net total invoice final remaining',\n    // an older balance can be part of the amount due\n    against: raw`\\b(?:previous|prior|last|opening|old) (?:amount|balance|total|invoice)\\b`\n      + raw`|\\bpast due\\b(?! (?:invoice|account|payment|bill))|\\bbalance (?:\\w+ )?forward\\b`\n      + raw`|\\bon (?:your |the |this )?account\\b`,\n  },\n  {\n    label: raw`\\bbalance\\b(?! sheet)`,\n    before: 'a and the invoice final remaining',\n    behind: 'is of left',\n  },\n  {\n    label: raw`(?<!sub )(?<![a-z]-)(?<!tax )(?<![ghpq]st )\\btotal\\b`\n      + raw`(?! (?:${TAX}|hours|hrs|weight|quantity|qty|units|pieces|pallets|skids|distance|km|savings?|discounts?))${LATER}`,\n    before: 'a and in the my your our this invoice order grand final',\n    behind: 'is comes of for in this amount invoice price cost charge charges incl including inclusive with after',\n    // after a payment the total is not what is left to pay\n    against: raw`(?<!be )\\bpaid\\b|(?<!direct )\\bdeposits?\\b(?! (?:it|the|to|into)\\b)|\\bcredit(?:s|ed)?\\b(?! (?:card|limit))`\n      + raw`|(?<!in )\\badvance\\b|\\bless\\b(?! than)|\\b(?:prepaid|retainer|received|holdback|up[- ]?front|to[- ]date)\\b`\n      + raw`|(?<!late )(?<!arrange )(?<!send )(?<!make )(?<!remit )(?<!process )\\b(?:payments?|instal+ments?)\\b`\n      + raw`.*?(?:(?:\\$|CAD|USD) ?\\d|\\d\\.\\d\\d)`,\n  },\n  {\n    label: '', // the whole email must hold one amount only, and not a tax, fee, offer, limit or price\n    against: raw`^\\W*(?:total )?${TAX}(?! invoice)|\\d%? off\\b|\\b(?:late (?:fees?|payments?|charges?)|overdue|interest`\n      + raw`|penalty|nsf|returned cheques?|discount|refund|sav(?:ed?|ings?)|gift|refer(?: a|rals?)|shipping on`\n      + raw`|orders? over|insur\\w+|liab\\w+|coverage|up to|minimum|maximum|limit|declared|value of|hourly|daily rate`\n      + raw`|unit (?:price|cost)|approx\\w*|estimat\\w+|quot\\w+|(?<!be )paid|received|credits?(?! card)|raised|donat\\w+`\n      + raw`|earn|win|won|prizes?|bonus|rewards?|worth|(?<!toll.)(?<!feel )free|start(?:s|ing)? (?:at|from)|as low as`\n      + raw`|last (?:invoice|order|payment)|bank (?:fees?|charges?)|fines?)\\b`,\n  },\n];\n\n// An amount behind these words must be the same one: \"This invoice: $500\", \"Invoice 1 of 3: $500\", \"Please pay $500\",\n// \"Due November 30: $500\".\nconst MONTHS = 'jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec';\nconst SAME = find(\n  raw`(?:^\\W*(?:this|current) invoice(?: \\w+)?|\\b\\d+ of \\d+`\n  + raw`|\\b(?:please|kindly|to|you|now|must) (?:pay|remit|send|owe|arrange|make|process)|(?<!tax )(?<![ghpq]st )\\b(?:due|payable))`\n  + raw`(?: (?:us|the|this|a|total|full|net|amount|sum|balance|payment|for|of|is|by|on|now))*`\n  + raw`(?:\\W*(?:(?:${MONTHS})[a-z]*\\.? \\d\\d?(?:,? \\d{4})?|\\d{4}-\\d\\d-\\d\\d))?`\n  + raw`[^\\w$]*(?=(?:\\$|CAD|USD)\\W*\\d|\\d[\\d,]*\\.\\d\\d)`,\n  'gi',\n);\nconst LATE_FEE = // \"Payment due in 30 days, then a late fee of $25.00 applies\"\n  /\\b(?:late|overdue|nsf)(?: payment)? (?:fees?|charges?|penalty|interest)\\b[^\\d.]{0,20}[\\d.,]+|(?<![\\d.,])[\\d.,]+ (?:late|overdue|nsf)\\b/gi;\n// Sentences that make every amount doubtful: the tax comes on top, it is a credit or a statement, the invoice is paid or\n// cancelled, or \"Amount due\" has no amount.\nconst DOUBT = find(\n  raw`\\b${TAX}[^.]{0,12}\\b(?:extra|not incl|excl|on top|(?:to|will) be added)|(?:\\bnot|n['’]t) incl\\w* (?:\\w+ )?${TAX}`\n  + raw`|\\b(?:prices|rates|amounts) (?:are )?excl|\\bcredit (?:note|memo)\\b|^\\W*paid\\b(?!.*(?:\\$|CAD|USD|\\d\\.\\d\\d))`\n  + raw`|^(?!.*\\b(?:until|unless|if|once|when)\\b).*\\b(?:invoice\\b.*(?: (?:been|is|was|already)|\\d\\W*) paid|paid in full)\\b`\n  + raw`|\\bstatus\\W*paid\\b|^(?:\\w+: *)*(?:(?:your|payment|monthly|account) )*(?:receipt|statement)\\b(?! (?:date|period))`\n  + raw`|\\bstatement of account\\b|\\b(?:draft|not an?) (?:invoice|bill)\\b|\\binvoice\\b.* (?<!be )(?:cancel+ed|void)\\b|^\\W*void\\b(?! che)`\n  + raw`|\\b(?:card|account)\\b.* (?:was|been) charged\\b|^\\W*thank(?:s| you) for your payment\\b`\n  + raw`|\\bno payment (?:is )?(?:due|needed|required|necessary)\\b|\\bdo not pay\\b(?! (?:by|in|with|cash)\\b)`\n  + raw`|^\\W*(?:total )?(?:amount|balance|total) (?:now )?(?:due|owing|owed|payable|outstanding|remaining|to pay)\\W*$`,\n);\nconst ONLY_AMOUNT = raw`\\W*(?:(?:CAD|USD)\\W*)?\\d[\\d,.]*\\W*(?:CAD|USD)?\\W*$`; // a line that holds only an amount\nconst BELOW = find(raw`(?<=[a-z:)])\\s*\\n(?=${ONLY_AMOUNT}(?!\\n${ONLY_AMOUNT}))`, 'gim'); // belongs to the words above it\nconst SENTENCE_END = /(?<=[a-z\\d)][.!?])(?<!cl\\.)\\s+(?=[A-Z])/; // but not after \"incl.\"\nconst INCLUDED = /\\((?:incl|of which)[^()]*\\)/gi; // (includes HST of $65.00)\n\nconst NUMBER = /\\d{1,3}(?:[.,]? \\d{3}(?!\\d))+(?:[.,]\\d+)?|\\d[\\d.,]*/g; // any way to write one, also 1 500,00\nconst CLEAR_NUMBER = /^(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d\\d)?$/; // 1,500.00 or 1500\nconst CURRENCY_BEFORE = find(raw`(?:\\$|${CODE})[\\s):]*$`, ''); // $500, CAD 500, (CAD): 500\nconst CURRENCY_BEHIND = find(raw`^[\\s(]*(?:\\$|${CODE})(?![\\s):]*\\$?\\s*\\d)`, ''); // 500 CAD, 500$\nconst RATE = find(raw`^(?:/(?!${CODE})[a-z]|(?:\\s?${CODE})?\\s?(?:per|each|ea)\\b)`); // 2.15/km, 80.00 per hour\nconst UNCLEAR_BEFORE = find( // -$500, 1'500, excl. HST: $500\n  raw`[-–−](?:(?:${CODE}\\s?)?\\$\\s?|${CODE}\\s?)?$|\\d['’]$|\\bexcl|\\bbefore ${TAX}`,\n);\nconst UNCLEAR_BEHIND = find( // 500-, 15k, 500 .50, 500 75, 500 CR, 500 + HST\n  raw`^(?:[-–−]|(?!${CODE})[a-z]|\\s?[.,]\\d| \\d\\d(?![\\d.,%/:-]| ?[a-z])|(?:\\s?${CODE})?[\\s(]*(?:\\+|cr\\b|plus\\b|excl|before ${TAX}))`,\n);\nconst NOT_OPEN = find(raw`^(?:[\\s:]*\\((?:${CODE} ?\\$?|\\$) ?[\\d,.]+\\)|.*\\d\\W*paid\\b)`); // Total: ($500), Total: $500 PAID\nconst NO_MONEY = find( // a date, 14 pallets\n  raw`^\\W*(?:\\d{4}-\\d|\\d\\d?[./-]\\d\\d?[./-]\\d|\\d\\d? (?:${MONTHS})`\n  + raw`|[\\d.,]+ ?(?:%|(?:pallets?|skids?|pieces|pcs|units?|items?|boxes|cartons|loads?|shipments?|hours?|hrs?|days?|km|kg|lbs?)\\b))`,\n);\n\n// Every number with a currency, or with cents and no unit behind it, but no rates. null: an unclear amount.\nfunction amountsIn(text) {\n  const amounts = [];\n  for (const match of text.matchAll(NUMBER)) {\n    const number = match[0].replace(/[.,]+$/, '');\n    const end = match.index + match[0].length;\n    const before = text.slice(Math.max(0, match.index - 40), match.index);\n    const behind = text.slice(end, end + 20);\n    const cents = /[.,]\\d\\d$/.test(number) && !/^\\s?[A-Za-z%]/.test(behind);\n    if ((cents || CURRENCY_BEFORE.test(before) || CURRENCY_BEHIND.test(behind)) && !RATE.test(behind)) {\n      const unclear = UNCLEAR_BEFORE.test(before) || UNCLEAR_BEHIND.test(behind) || !CLEAR_NUMBER.test(number);\n      amounts.push(unclear ? null : Number(number.replaceAll(',', '')));\n    }\n  }\n  return amounts;\n}\n\n// The amounts behind the label. null: there is an amount, but it is not certain that it is the one to pay.\nfunction amountsAt({ label, before = '', behind = '', against }, line) {\n  const sentence = label ? line.replace(LATE_FEE, '') : line;\n  const doubtful = amountsIn(sentence).some((amount) => amount !== 0) ? [null] : []; // 0.00 changes nothing\n  if (against && find(against).test(sentence)) return doubtful;\n  const match = sentence.match(find(label));\n  if (!match) return [];\n  const rest = sentence.slice(match.index + match[0].length);\n  const amounts = amountsIn(rest);\n  if (label && NOT_OPEN.test(rest)) return doubtful;\n  const fine = (words, word) => !words || !word || `cad usd ${words}`.split(' ').includes(word[1].toLowerCase());\n  const known =\n    fine(before, sentence.slice(0, match.index).match(/([a-z]+) $/i)) && fine(behind, rest.match(/^ ([a-z]+)/i));\n  if (amounts.length && !known) return doubtful;\n  if (label && !amounts.length && /^\\W*\\d/.test(rest) && !NO_MONEY.test(rest)) return [null]; // \"Total: 565\"\n  return amounts;\n}\n\n// Whatever is not certain stays empty, so the invoice goes to a person.\nfunction readAmount(source) {\n  let text = source;\n  for (const [code, spelling] of SPELLINGS) text = text.replace(spelling, () => code);\n  text = text.replace(INCLUDED, (part) => part.replace(/\\d/g, '')).replace(BELOW, '\\t');\n  const sentences = text.split('\\n').flatMap((line) => line.split(SENTENCE_END));\n  const hitsIn = (read) => sentences.flatMap((sentence) => read(sentence).map((amount) => ({ sentence, amount })));\n  let hits = [];\n  for (const place of PLACES) {\n    hits = hitsIn((sentence) => amountsAt(place, sentence));\n    if (hits.length) break;\n  }\n  const same = (sentence) =>\n    [...sentence.matchAll(SAME)].flatMap((match) => amountsIn(sentence.slice(match.index + match[0].length)).slice(0, 1));\n  if (hits.length) hits.push(...hitsIn(same).filter((hit) => hit.amount !== 0));\n  const amounts = [...new Set(hits.map((hit) => hit.amount))];\n  if (!amounts.length) return {};\n  if (amounts.filter((amount) => amount !== null).length > 1) return { note: 'more than one amount found' };\n  if (amounts.includes(null) || sentences.some((sentence) => DOUBT.test(sentence))) return { note: 'amount not clear' };\n  const [amount] = amounts;\n  const lines = text.split('\\n').filter((line) => line.trim());\n  const otherBelow = (head, i) => { // \"Amount due\" in the head of a table: the row below must hold the same amount\n    if (!head.includes('\\t') || /\\d/.test(head) || !find(PLACES[0].label).test(head)) return false;\n    const below = amountsIn(lines[i + 1] ?? '');\n    return below.length > 0 && !below.includes(amount);\n  };\n  if (lines.some(otherBelow)) return { note: 'amount not clear' };\n\n  const codesIn = (part) => [...new Set(part.match(find(CODE, 'g')) ?? [])];\n  const where = hits.map((hit) => hit.sentence).join(' ');\n  let codes = codesIn(where);\n  if (!codes.length) codes = [...new Set([...text.matchAll(ALL_IN)].map((match) => match[1]))];\n  if (codes.length === 1) return { amount, currency: codes[0] };\n  const other =\n    codesIn(text).some((code) => code !== DEFAULT_CURRENCY) || OTHER_DOLLAR.test(where) || OTHER_COUNTRY[DEFAULT_CURRENCY].test(text);\n  if (where.includes('$') && !other) {\n    return { amount, currency: DEFAULT_CURRENCY, note: `currency assumed ${DEFAULT_CURRENCY} ($ with no code)` };\n  }\n  return { amount };\n}\n\n// ---------------------------------------------------------------- all details\n\ntry {\n  // Search the subject, the plain text and the HTML part: many senders put the real details\n  // only in the HTML version. An email that is only HTML has no plain text. n8n makes one and\n  // joins the cells of a table (\"2\" and \"500.00\" become \"2500.00\"), so that one is not used.\n  html = htmlToText(mail.html || '');\n  const onlyHtml = /^content-type:\\s*text\\/html/i.test(mail.headers?.['content-type'] ?? '');\n  const text = clean([`Subject: ${subject}`, onlyHtml ? '' : plain, html].join('\\n\\n'));\n\n  // Invoice number: \"INV-20418\", \"INV 99102\", \"INV-2026-0415\", \"Invoice #HP-7731\", \"Invoice No. SFS-1180\"\n  const numbers = [\n    ...text.matchAll(/\\b(INV[-\\s]?(?=[\\d/-]*\\d{3})\\d+[A-Z]?(?:[-/](?:\\d+[A-Z]?|[A-Z]))*)\\b/gi),\n    ...text.matchAll(/invoice\\s*(?:#|no\\.?|number)\\s*:?\\s*((?=[A-Z/-]*\\d)[A-Z0-9][A-Z0-9/-]+[A-Z0-9])/gi),\n  ].map((match) => match[1].toUpperCase().replace(/\\s/g, '-'));\n  if (new Set(numbers.map((number) => number.replace(/^INV|[^A-Z0-9]/g, ''))).size === 1) found.invoice_no = numbers[0];\n  else if (numbers.length) notes.push('more than one invoice number found');\n\n  const order = text.match(/\\bPO[-\\s#:]*(\\d{4,})\\b/i);\n  if (order) found.po_no = `PO-${order[1]}`;\n\n  const { amount = null, currency = '', note } = readAmount(text);\n  Object.assign(found, { amount, currency });\n  if (note) notes.push(note);\n\n  // Due date: a written date first, then payment terms such as \"Net 30\", but not \"Net 750.00\" or\n  // \"net 45 kg\". Dates like 11/02/2026 can mean two different days, so they go to a person.\n  const due = text.match(/due\\s*(?:date)?\\s*(?:by|on|:)?\\s*:?\\s*(\\d{4}-\\d{1,2}-\\d{1,2}|[a-z]{3,9}\\.?\\s+\\d{1,2},?\\s+\\d{4}|\\d{1,2}\\s+[a-z]{3,9}\\.?,?\\s+\\d{4})/i);\n  const terms = text.match(/\\bnet\\s*(\\d{1,3})\\b(?![.,]\\d|\\s?(?:kg|lbs?|t|tons?)\\b)/i);\n  const dueDay = due && toDate(due[1]);\n  if (dueDay) {\n    found.due_date = dueDay.toISODate();\n  } else if (terms && Number(terms[1]) <= 120) {\n    found.due_date = received.plus({ days: Number(terms[1]) }).toISODate();\n    notes.push(`due date from terms Net ${terms[1]}`);\n  }\n\n  // Vendor: the name under the sign-off.\n  const signOff = text.match(/(?:thanks|thank you|regards|best|sincerely),?\\s*\\n+\\s*([^\\n]{2,60})/i);\n  if (signOff && !/@|\\d{3}/.test(signOff[1])) found.vendor = signOff[1].trim();\n} catch (error) {\n  notes.push(`could not be read automatically (${error.message})`);\n}\n\nconst missing = [\n  !found.vendor && 'vendor',\n  !found.invoice_no && 'invoice number',\n  !found.amount ? 'amount' : !found.currency && 'currency', // with 0.00 there is nothing to pay\n  !found.due_date && 'due date',\n].filter(Boolean);\nif (missing.length) notes.unshift(`missing ${missing.join(', ')}`);\n\nconst files = Object.values($input.item.binary ?? {}).map((file) => file.fileName).filter(Boolean);\nif (missing.length && files.length) notes.push(`attached and not read: ${files.join(', ')}`);\n\nreturn {\n  json: {\n    received: received.toISODate(),\n    ...found,\n    status: missing.length ? 'Needs review' : 'Open',\n    note: notes.join('; '),\n    subject,\n    email_text: (html || plain).slice(0, 5000),\n    email_id: mail.messageId ?? [sender.address, mail.date, subject].join(' '),\n  },\n};"
+      },
+      "id": "2565f455-abc0-52f2-a2fd-1fec83fb8d34",
+      "name": "Read the invoice",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        0
+      ],
+      "notes": "number, PO, amount, due date",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "AP register"
+        },
+        "matchType": "anyCondition",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "email_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.email_id }}"
+            },
+            {
+              "keyName": "invoice_no",
+              "condition": "eq",
+              "keyValue": "={{ $json.invoice_no }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "c631c70d-f279-50b2-89ab-62f13d16403e",
+      "name": "Look up in the register",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        0
+      ],
+      "alwaysOutputData": true,
+      "notes": "same email, same number",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Decides what happens with the invoice: skip it, add it, or add it and ask a person.\n\nconst invoice = $('Read the invoice').first().json;\nconst rows = $input.all().map((item) => item.json).filter((row) => row.id);\nconst lower = (text) => (text ?? '').trim().toLowerCase();\n\nconst name = [invoice.vendor, invoice.invoice_no].filter(Boolean).join(' ') || invoice.subject;\nconst sameEmail = rows.find((row) => row.email_id === invoice.email_id);\nconst sameNumber = rows.filter(\n  (row) => invoice.invoice_no && row.invoice_no === invoice.invoice_no && row.status !== 'Rejected',\n);\nconst sameInvoice = sameNumber.find((row) => lower(row.vendor) === lower(invoice.vendor));\n\nlet { status, note } = invoice;\nlet result;\nlet detail;\n\nif (sameEmail || sameInvoice) {\n  result = 'Duplicate skipped';\n  detail = sameEmail\n    ? `This email was handled before (register row ${sameEmail.id})`\n    : `${name} is already in the register (row ${sameInvoice.id})`;\n} else {\n  if (sameNumber.length) {\n    // The same number under another vendor name can be a real second invoice or the\n    // same one sent by someone else. That is for a person to decide.\n    status = 'Needs review';\n    note = [`number already used by ${sameNumber[0].vendor} (register row ${sameNumber[0].id})`, note]\n      .filter(Boolean).join('; ');\n  }\n  result = status === 'Open' ? 'Added' : 'Sent to review';\n  detail = status === 'Open'\n    ? `${name}, ${invoice.currency} ${invoice.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })}, due ${invoice.due_date}`\n    : `${name}: ${note}`;\n}\n\nreturn [{ json: { ...invoice, status, note, result, detail } }];"
+      },
+      "id": "f4cccefd-10f1-54a5-b946-be10197dd3b3",
+      "name": "Decide what to do",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "59869256-3ce2-5210-a8b6-317c8efe8259",
+              "leftValue": "={{ $json.result }}",
+              "rightValue": "Duplicate skipped",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7ab7dce6-aafa-5d44-a1b8-52e1fe4fd49b",
+      "name": "New invoice?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1088,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "AP register"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "received": "={{ $json.received }}",
+            "vendor": "={{ $json.vendor }}",
+            "invoice_no": "={{ $json.invoice_no }}",
+            "po_no": "={{ $json.po_no }}",
+            "amount": "={{ $json.amount }}",
+            "currency": "={{ $json.currency }}",
+            "due_date": "={{ $json.due_date }}",
+            "status": "={{ $json.status }}",
+            "note": "={{ $json.note }}",
+            "subject": "={{ $json.subject }}",
+            "email_text": "={{ $json.email_text }}",
+            "email_id": "={{ $json.email_id }}",
+            "checked_by": ""
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "received",
+              "displayName": "received",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "vendor",
+              "displayName": "vendor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "invoice_no",
+              "displayName": "invoice_no",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "po_no",
+              "displayName": "po_no",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "amount",
+              "displayName": "amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "due_date",
+              "displayName": "due_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "note",
+              "displayName": "note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "checked_by",
+              "displayName": "checked_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email_text",
+              "displayName": "email_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email_id",
+              "displayName": "email_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "0d509078-fbe7-56af-bc1d-9129e18c1318",
+      "name": "Add to the register",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "bfdda5d9-4052-5ab2-9923-36aaf27bd8a1",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "Needs review",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "344afee4-7411-535c-a6d4-6226c9e5d6ca",
+      "name": "Needs a person?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1552,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $workflow.id }}"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "1ba4993d-c217-5abb-bb2b-f7a43ced5899",
+      "name": "Start the review",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1760,
+        -64
+      ],
+      "notes": "in its own run",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {},
+      "id": "20a94356-da24-5748-8f40-bd10250b5978",
+      "name": "Skip the duplicate",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Run log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "run": "={{ $execution.id }}",
+            "result": "={{ $('Decide what to do').first().json.result }}",
+            "detail": "={{ $('Decide what to do').first().json.detail }}",
+            "subject": "={{ $('Decide what to do').first().json.subject }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "run",
+              "displayName": "run",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "detail",
+              "displayName": "detail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "8bc966b3-d34e-5cc7-93b1-7ddd8c18d7c5",
+      "name": "Write the run log",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1968,
+        208
+      ],
+      "notes": "one line per email",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "dce21128-a3a2-5a64-aa18-0ee4fed55253",
+      "name": "Invoice to review",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Writes the email and the form for the person who checks the invoice.\n// This step also runs again for a reminder and after an answer that can't be saved.\n\nconst invoice = $input.first().json;\nconst { invoice_no: number, id: row } = $('Invoice to review').first().json;\nconst name = number ? `Invoice ${number}` : `Invoice in register row ${row}`;\nconst toCheck = invoice.problems ?? invoice.note.split('; ');\n\n// Text that came in by email is shown as plain text only. Nothing in it can work as HTML\n// or as an n8n expression.\nconst safe = (text) => String(text ?? '').replace(/[&<>\"'{}$]/g, (sign) => `&#${sign.charCodeAt(0)};`);\n\nlet email_subject = `${name} needs a check`;\nif (invoice.problems) email_subject = `${name} could not be saved yet`;\nelse if ($runIndex > 0) email_subject = `Reminder: ${name} needs a check`;\n\nreturn [{\n  json: {\n    ...invoice,\n    email_subject,\n    email_message: [\n      `Vendor: ${invoice.vendor || 'not found'}`,\n      `Email subject: ${invoice.subject || 'none'}`,\n      `To check: ${toCheck.join('; ')}`,\n      'The invoice stays in the register as \"Needs review\" until the form is saved.',\n    ].join('\\n'),\n    form_html: [\n      '<h4>To check</h4>',\n      `<ul>${toCheck.map((line) => `<li>${safe(line.charAt(0).toUpperCase() + line.slice(1))}</li>`).join('')}</ul>`,\n      '<h4>The email</h4>',\n      `<p><b>${safe(invoice.subject || 'No subject')}</b><br>Received ${safe(invoice.received)}</p>`,\n      `<pre>${safe(invoice.email_text || 'This email has no text.')}</pre>`,\n    ].join(''),\n  },\n}];"
+      },
+      "id": "9ddc13e0-3a49-50df-be54-84a2aa67fe2a",
+      "name": "Prepare the form",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "email",
+        "operation": "sendAndWait",
+        "fromEmail": "Invoice intake <intake@sample-distributor.example>",
+        "toEmail": "ap-lead@sample-distributor.example",
+        "subject": "={{ $json.email_subject }}",
+        "message": "={{ $json.email_message }}",
+        "responseType": "customForm",
+        "defineForm": "fields",
+        "formFields": {
+          "values": [
+            {
+              "fieldType": "html",
+              "html": "{{ $json.form_html }}"
+            },
+            {
+              "fieldLabel": "Vendor",
+              "fieldType": "text",
+              "defaultValue": "={{ $json.vendor }}"
+            },
+            {
+              "fieldLabel": "Invoice number",
+              "fieldType": "text",
+              "defaultValue": "={{ $json.invoice_no }}"
+            },
+            {
+              "fieldLabel": "Amount",
+              "fieldType": "number",
+              "defaultValue": "={{ $json.amount?.toFixed(2) }}"
+            },
+            {
+              "fieldLabel": "Currency",
+              "fieldType": "dropdown",
+              "defaultValue": "={{ $json.currency }}",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "CAD"
+                  },
+                  {
+                    "option": "USD"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Due date",
+              "fieldType": "date",
+              "defaultValue": "={{ $json.due_date }}"
+            },
+            {
+              "fieldLabel": "PO number",
+              "fieldType": "text",
+              "defaultValue": "={{ $json.po_no }}"
+            },
+            {
+              "fieldLabel": "Decision",
+              "fieldType": "radio",
+              "defaultValue": "={{ $json.decision ?? '' }}",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Approve"
+                  },
+                  {
+                    "option": "Reject"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Checked by",
+              "fieldType": "text",
+              "defaultValue": "={{ $json.checked_by }}",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "messageButtonLabel": "Check the invoice",
+          "responseFormTitle": "Check this invoice",
+          "responseFormDescription": "Approve adds the invoice to the open payables. Reject is for copies and for anything that is not an invoice. If something is still missing, the form comes back by email with the reason. Sample build, invented data.",
+          "responseFormButtonLabel": "Save",
+          "responseFormCustomCss": ":root {\n  --font-family: \"Segoe UI\", system-ui, sans-serif;\n  --container-width: 1080px;\n  --color-background: #eef1f5;\n  --color-card-border: #d3dae4;\n  --color-card-shadow: rgba(22, 35, 58, 0.08);\n  --color-header: #16233a;\n  --color-link: #56627a;\n  --color-label: #33405a;\n  --color-input-text: #16233a;\n  --color-input-border: #c2cbd8;\n  --color-focus-border: #1f5fbf;\n  --color-submit-btn-bg: #1f5fbf;\n  --color-required: #b3261e;\n  --color-html-text: #24324c;\n  --font-size-header: 24px;\n  --padding-card: 32px;\n  --padding-form-input: 10px 12px;\n}\n.container { width: min(var(--container-width), calc(100% - 32px)); }\n.card { text-align: left; }\n.form-header h1 { font-weight: 600; }\n.inputs-wrapper {\n  display: grid;\n  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);\n  column-gap: 20px;\n  align-items: start;\n  padding-bottom: 8px;\n}\n.inputs-wrapper > .html {\n  grid-row: 1 / span 4;\n  align-self: stretch;\n  margin: 0 12px 16px 0;\n  padding: 18px 20px;\n  background: #f6f8fb;\n  border: 1px solid #dfe5ee;\n  border-radius: 8px;\n}\ndiv.html h4 {\n  margin-bottom: 8px;\n  color: #56627a;\n  font-size: 12px;\n  font-weight: 700;\n  letter-spacing: 0.06em;\n  text-transform: uppercase;\n}\ndiv.html ul {\n  display: block;\n  margin-bottom: 20px;\n  padding: 10px 14px;\n  background: #fff4d6;\n  border-left: 4px solid #d99a00;\n  border-radius: 4px;\n  color: #4a3600;\n  list-style: none;\n}\ndiv.html li { margin: 2px 0; }\ndiv.html p { margin-bottom: 10px; line-height: 1.5; }\ndiv.html pre {\n  font-family: var(--font-family);\n  font-size: 14px;\n  line-height: 1.55;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  max-height: 380px;\n  overflow-y: auto;\n}\n.multiselect { display: flex; gap: 24px; padding: 4px 0 0; }\n.multiselect-option label { color: #16233a; padding: 0 0 0 8px; }\n#submit-btn { width: auto; min-width: 180px; float: right; }\n.card::after { content: \"\"; display: block; clear: both; }\nhr:has(+ .n8n-link), .n8n-link { display: none; }\n@media (max-width: 900px) {\n  .container { padding-top: 16px; }\n  .card { padding: 20px; }\n  .inputs-wrapper { grid-template-columns: 1fr; }\n  .inputs-wrapper > .html { grid-row: auto; margin-right: 0; }\n}",
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": 1,
+              "resumeUnit": "days"
+            }
+          },
+          "appendAttribution": false
+        }
+      },
+      "id": "c219b298-9edb-596d-abc3-32e8656994e8",
+      "name": "Ask a person and wait",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        416,
+        592
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "TestMailboxSend1",
+          "name": "Test mailbox (send)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "notes": "form by email",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4fffcf5c-00bb-5a03-8a83-bd0467d74e5a",
+              "leftValue": "={{ $json.data }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a50da020-e83b-5d8d-ac73-c1b48f39c2f9",
+      "name": "Answered in time?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        624,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "AP register"
+        },
+        "matchType": "anyCondition",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "invoice_no",
+              "condition": "eq",
+              "keyValue": "={{ $json.data['Invoice number'].trim().toUpperCase().replace(/\\s+/g, '-') }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "6de744b2-a113-5223-8d49-383d0aba3ff0",
+      "name": "Find the same number",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        592
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Checks the person's answers before anything is saved.\n\nconst invoice = $('Invoice to review').first().json;\nconst form = $('Ask a person and wait').first().json.data;\nconst rows = $input.all().map((item) => item.json).filter((row) => row.id); // same invoice number\nconst text = (value) => String(value ?? '').trim();\n\nconst answers = {\n  vendor: text(form.Vendor),\n  invoice_no: text(form['Invoice number']).toUpperCase().replace(/\\s+/g, '-'),\n  po_no: text(form['PO number']).toUpperCase().replace(/\\s+/g, '-'),\n  amount: Number(form.Amount) || null,\n  currency: text(form.Currency),\n  due_date: text(form['Due date']),\n};\nconst decision = text(form.Decision);\nconst checked_by = text(form['Checked by']);\nconst approved = decision === 'Approve';\nconst name = [answers.vendor, answers.invoice_no].filter(Boolean).join(' ') || invoice.subject;\n\nconst problems = [];\nif (!checked_by) problems.push('enter your name under \"Checked by\"');\nif (approved) {\n  if (!answers.vendor) problems.push('the vendor is missing');\n  if (!answers.invoice_no) problems.push('the invoice number is missing');\n  if (!(answers.amount > 0)) problems.push('the amount must be more than 0');\n  if (!answers.currency) problems.push('the currency is missing');\n  if (!DateTime.fromISO(answers.due_date).isValid) problems.push('the due date is missing');\n  const same = rows.find((row) =>\n    row.id !== invoice.id && row.status !== 'Rejected' &&\n    text(row.vendor).toLowerCase() === answers.vendor.toLowerCase());\n  if (same) problems.push(`${name} is already in the register (row ${same.id}): correct the number, or reject it`);\n}\n\n// Nothing can be saved yet: back to the person, with their answers kept in the form.\nif (problems.length) {\n  return [{ json: { ...invoice, ...answers, decision, checked_by, problems } }];\n}\n\nconst labels = {\n  vendor: 'vendor', invoice_no: 'invoice number', po_no: 'PO number',\n  amount: 'amount', currency: 'currency', due_date: 'due date',\n};\nconst changed = Object.keys(labels).filter((field) => (answers[field] || '') !== (invoice[field] || ''));\nconst note = changed.length\n  ? `entered in review: ${changed.map((field) => labels[field]).join(', ')}`\n  : 'confirmed in review';\n\nreturn [{\n  json: approved\n    ? {\n        ...invoice, ...answers, checked_by, note, status: 'Open',\n        result: 'Approved in review',\n        detail: `${name}, ${answers.currency} ${answers.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })}, due ${answers.due_date}; ${note}`,\n      }\n    : {\n        ...invoice, checked_by, note: 'rejected in review', status: 'Rejected',\n        result: 'Rejected in review',\n        detail: name,\n      },\n}];"
+      },
+      "id": "e07e4dd2-1227-590f-8a9d-8278c5257c90",
+      "name": "Check the answers",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "2c0934ed-47f4-5f04-86e3-c8a5ead223a0",
+              "leftValue": "={{ $json.problems }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3d75d2e3-acc0-5a2d-9d7b-8f48e1b07510",
+      "name": "Ready to save?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1296,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "AP register"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "vendor": "={{ $json.vendor }}",
+            "invoice_no": "={{ $json.invoice_no }}",
+            "po_no": "={{ $json.po_no }}",
+            "amount": "={{ $json.amount }}",
+            "currency": "={{ $json.currency }}",
+            "due_date": "={{ $json.due_date }}",
+            "status": "={{ $json.status }}",
+            "note": "={{ $json.note }}",
+            "checked_by": "={{ $json.checked_by }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "received",
+              "displayName": "received",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "vendor",
+              "displayName": "vendor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "invoice_no",
+              "displayName": "invoice_no",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "po_no",
+              "displayName": "po_no",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "amount",
+              "displayName": "amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "due_date",
+              "displayName": "due_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "note",
+              "displayName": "note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "checked_by",
+              "displayName": "checked_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "email_text",
+              "displayName": "email_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "email_id",
+              "displayName": "email_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "3c31652a-25e5-5dae-b717-4c8c8a39805a",
+      "name": "Save to the register",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1552,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Run log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "run": "={{ $execution.id }}",
+            "result": "={{ $('Check the answers').first().json.result }}",
+            "detail": "={{ $('Check the answers').first().json.detail }}",
+            "subject": "={{ $('Check the answers').first().json.subject }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "run",
+              "displayName": "run",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "detail",
+              "displayName": "detail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "6ac02f1b-6308-5ff3-a847-ea790e40df27",
+      "name": "Log the review",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// One line for the run log: how many emails came in and what happened to them.\n\nconst results = $input.all().map((item) => item.json.result);\nconst count = (result) => results.filter((value) => value === result).length;\n\nreturn [{\n  json: {\n    detail: [\n      `Emails: ${results.length}`,\n      `added: ${count('Added')}`,\n      `sent to review: ${count('Sent to review')}`,\n      `duplicates skipped: ${count('Duplicate skipped')}`,\n    ].join(', '),\n  },\n}];"
+      },
+      "id": "39084599-fa2a-5ea6-a812-b9c24caed3f3",
+      "name": "Count the results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Run log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "run": "={{ $execution.id }}",
+            "result": "Run finished",
+            "detail": "={{ $json.detail }}",
+            "subject": ""
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "run",
+              "displayName": "run",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "detail",
+              "displayName": "detail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "48fc37d3-2336-5d31-99f1-60aea6e4f732",
+      "name": "Log the run",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "AP register"
+        },
+        "returnAll": true
+      },
+      "id": "e09e2b20-a3fa-55c8-8049-3ae21fba9bfa",
+      "name": "Read the register",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        416,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a482bbc9-1ee0-5ab4-aa74-bb913dcb6112",
+              "name": "Received",
+              "value": "={{ $json.received }}",
+              "type": "string"
+            },
+            {
+              "id": "52962768-b3eb-5428-9782-66935b888ea8",
+              "name": "Vendor",
+              "value": "={{ $json.vendor }}",
+              "type": "string"
+            },
+            {
+              "id": "dbd4f84f-bf6e-57ef-9351-c639f15be01a",
+              "name": "Invoice #",
+              "value": "={{ $json.invoice_no }}",
+              "type": "string"
+            },
+            {
+              "id": "bd4fbc96-742c-5ae8-9a49-73f5a056a4ca",
+              "name": "PO #",
+              "value": "={{ $json.po_no }}",
+              "type": "string"
+            },
+            {
+              "id": "0fd70d04-4d06-5851-b7d3-8653cffb06ed",
+              "name": "Amount",
+              "value": "={{ $json.amount }}",
+              "type": "number"
+            },
+            {
+              "id": "e3e239ed-ff04-57bc-b15d-8f1d16a956ab",
+              "name": "Currency",
+              "value": "={{ $json.currency }}",
+              "type": "string"
+            },
+            {
+              "id": "44025317-dcdb-5965-a58b-1493921730e6",
+              "name": "Due date",
+              "value": "={{ $json.due_date }}",
+              "type": "string"
+            },
+            {
+              "id": "1fdc3c81-7c42-5a40-b65d-3e009ce5667f",
+              "name": "Status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            },
+            {
+              "id": "cfc61239-3e2d-54af-9c7a-ce3fcb42e73f",
+              "name": "Note",
+              "value": "={{ $json.note }}",
+              "type": "string"
+            },
+            {
+              "id": "1a642eba-c8c8-5227-be2b-98e681d8890d",
+              "name": "Checked by",
+              "value": "={{ $json.checked_by }}",
+              "type": "string"
+            },
+            {
+              "id": "24d4e9ba-b1de-5745-8564-12a7f73f09b5",
+              "name": "Email subject",
+              "value": "={{ $json.subject }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "67349f1d-d387-56f1-bcba-c38c7189c319",
+      "name": "Excel columns",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        624,
+        992
+      ],
+      "notes": "names and order",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "AP_register.xlsx",
+          "headerRow": true,
+          "sheetName": "AP register"
+        }
+      },
+      "id": "40352d97-1753-5964-a56a-0a9834a6a48f",
+      "name": "Make the Excel file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        832,
+        992
+      ],
+      "notes": "AP_register.xlsx",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/files/AP_register.xlsx",
+        "dataPropertyName": "data",
+        "options": {}
+      },
+      "id": "5f84b036-522c-50b9-9105-17f60d9bf0b6",
+      "name": "Save the Excel file",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        992
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "notes": "up to 3 tries",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {},
+      "id": "60038b63-9670-5493-898c-d00cb6e6a2f4",
+      "name": "Workflow failed",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        1328,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bcd00649-5b7c-5753-b852-05a71b52ce53",
+              "name": "run",
+              "value": "={{ $json.execution?.id ?? 'none' }}",
+              "type": "string"
+            },
+            {
+              "id": "af0d161e-a75a-5a5d-bda1-50cb91e247b6",
+              "name": "link",
+              "value": "={{ $json.execution?.url ?? 'none' }}",
+              "type": "string"
+            },
+            {
+              "id": "1eebdb13-bf9f-5386-b199-0dd6e7046179",
+              "name": "step",
+              "value": "={{ $json.execution?.lastNodeExecuted ?? 'New invoice email' }}",
+              "type": "string"
+            },
+            {
+              "id": "b54e3ef3-0ca1-55d3-b9af-355c15c46a62",
+              "name": "reason",
+              "value": "={{ $json.execution?.error?.message ?? $json.trigger?.error?.cause?.message ?? $json.trigger?.error?.message ?? 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "c2244275-6dc2-51e5-ad2c-ef09e42e2b07",
+              "name": "what_to_do",
+              "value": "={{ !$json.execution\n  ? 'n8n connects to the mailbox again by itself and reads the emails that came in meanwhile. If this alert comes again, check the mailbox.'\n  : $json.execution.lastNodeExecuted === 'Save the Excel file'\n  ? 'Close the Excel file if someone has it open. The next run or review saves it again. The register itself is complete.'\n  : 'Fix the cause, then open the run and click the arrow at the top right (Retry execution). It continues with the step that failed.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a2e7ba24-c624-501d-9865-90f392517d4c",
+      "name": "What went wrong",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1536,
+        992
+      ],
+      "notes": "step, reason, what to do",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Run log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "run": "={{ $json.run }}",
+            "result": "Error",
+            "detail": "={{ $json.step }}: {{ $json.reason }}",
+            "subject": ""
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "run",
+              "displayName": "run",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "detail",
+              "displayName": "detail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "0cc24cb4-a1a4-53cb-b11e-c1439acc0e35",
+      "name": "Log the error",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1744,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "email",
+        "operation": "send",
+        "fromEmail": "Invoice intake <intake@sample-distributor.example>",
+        "toEmail": "ap-lead@sample-distributor.example",
+        "subject": "Invoice intake stopped with an error",
+        "emailFormat": "text",
+        "text": "=The invoice intake stopped with an error.\n\nStep: {{ $('What went wrong').first().json.step }}\nReason: {{ $('What went wrong').first().json.reason }}\nRun: {{ $('What went wrong').first().json.link }}\n\nWhat to do: {{ $('What went wrong').first().json.what_to_do }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "ba7f4e77-86dc-5e42-84f5-2df828088f13",
+      "name": "Alert the AP lead",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1952,
+        992
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "TestMailboxSend1",
+          "name": "Test mailbox (send)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "notes": "by email",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Set up (run once)": {
+      "main": [
+        [
+          {
+            "node": "Create the AP register",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create the AP register": {
+      "main": [
+        [
+          {
+            "node": "Create the run log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New invoice email": {
+      "main": [
+        [
+          {
+            "node": "One email at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One email at a time": {
+      "main": [
+        [
+          {
+            "node": "Count the results",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read the invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the invoice": {
+      "main": [
+        [
+          {
+            "node": "Look up in the register",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look up in the register": {
+      "main": [
+        [
+          {
+            "node": "Decide what to do",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decide what to do": {
+      "main": [
+        [
+          {
+            "node": "New invoice?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New invoice?": {
+      "main": [
+        [
+          {
+            "node": "Add to the register",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip the duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add to the register": {
+      "main": [
+        [
+          {
+            "node": "Needs a person?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs a person?": {
+      "main": [
+        [
+          {
+            "node": "Start the review",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Write the run log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start the review": {
+      "main": [
+        [
+          {
+            "node": "Write the run log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip the duplicate": {
+      "main": [
+        [
+          {
+            "node": "Write the run log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the run log": {
+      "main": [
+        [
+          {
+            "node": "One email at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Invoice to review": {
+      "main": [
+        [
+          {
+            "node": "Prepare the form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare the form": {
+      "main": [
+        [
+          {
+            "node": "Ask a person and wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask a person and wait": {
+      "main": [
+        [
+          {
+            "node": "Answered in time?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answered in time?": {
+      "main": [
+        [
+          {
+            "node": "Find the same number",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare the form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find the same number": {
+      "main": [
+        [
+          {
+            "node": "Check the answers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the answers": {
+      "main": [
+        [
+          {
+            "node": "Ready to save?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ready to save?": {
+      "main": [
+        [
+          {
+            "node": "Save to the register",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare the form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to the register": {
+      "main": [
+        [
+          {
+            "node": "Log the review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log the review": {
+      "main": [
+        [
+          {
+            "node": "Read the register",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count the results": {
+      "main": [
+        [
+          {
+            "node": "Log the run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log the run": {
+      "main": [
+        [
+          {
+            "node": "Read the register",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the register": {
+      "main": [
+        [
+          {
+            "node": "Excel columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Excel columns": {
+      "main": [
+        [
+          {
+            "node": "Make the Excel file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make the Excel file": {
+      "main": [
+        [
+          {
+            "node": "Save the Excel file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow failed": {
+      "main": [
+        [
+          {
+            "node": "What went wrong",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "What went wrong": {
+      "main": [
+        [
+          {
+            "node": "Log the error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log the error": {
+      "main": [
+        [
+          {
+            "node": "Alert the AP lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/New_York"
+  },
+  "pinData": {},
+  "tags": []
+}
