@@ -13,11 +13,14 @@ free on one computer, with a test mailbox.
 | Step | Result |
 |---|---|
 | **1. Intake:** watches the AP mailbox | A new email starts a run by itself, usually within 15 seconds |
-| Reads the invoice | Vendor, invoice #, PO #, amount, currency and due date, from plain-text and HTML emails. The amount is the total or the balance due, not the subtotal, the tax or a late fee. "Net 30" becomes a date 30 days after the email was received |
+| Reads the invoice | Vendor, invoice #, invoice date, PO #, amount, tax, currency, payment terms and due date, from plain-text and HTML emails. The amount is the total or the balance due, not the subtotal, the tax or a late fee. A plain $ counts as CAD, and the note says so |
+| Reads the tax | GST, HST, PST, QST, VAT or sales tax. Two kinds, such as GST and PST, are added up and listed in the note |
+| Checks the totals | Subtotal + tax + charges must equal the invoice total. If they don't, the invoice goes to a person with both figures |
+| Works out a due date from terms | "Net 30" or "2/10 Net 30" becomes a date 30 days after the invoice date, or after the email arrived when the invoice shows no date. "Due on receipt" uses the invoice date |
 | Checks the register first | A re-sent invoice, or an email already handled, is never added twice, even when both copies arrive together |
-| Asks instead of guessing | A detail that is missing or unclear goes to a person: different amounts with no total, tax that comes on top, an invoice that is only in a PDF, a number another vendor already used |
+| Asks instead of guessing | A detail that is missing or unclear goes to a person: different amounts with no total, tax that comes on top or isn't clear, totals that don't add up, a due date that could be day or month first, an invoice that is only in a PDF, a number another vendor already used |
 | **2. Review:** asks a person and waits | The form shows what to check, the original email and every detail found so far. The person corrects it, then approves or rejects it under their name |
-| Checks the answer as well | A missing date or a number that is already in the register comes back with the reason. After a day without an answer, a reminder goes out |
+| Checks the answer as well | A missing date, tax that isn't an amount or a number that is already in the register comes back with the reason. After a day without an answer, a reminder goes out |
 | **3. Excel:** saves `AP_register.xlsx` | Again after every run and every review |
 | **4. Errors:** reports its own problems | Sending an email and saving the file are tried up to 3 times. If a step still fails, it is logged, and the AP lead gets an email with the step, the reason, a link to the run and what to do |
 | Keeps a run log | One line for every email, review, run and error |
@@ -28,7 +31,7 @@ The run log after the sample run on the 6 emails in `test_emails`, with the revi
 Added               Northline Supply INV-20418, CAD 18,284.50, due 2026-11-15
 Added               Harbourview Packaging HP-7731, CAD 4,960.00, due 2026-11-19
 Added               Maple Freight Lines INV-99102, CAD 2,315.75, due 2026-11-02
-Sent to review      Lakeshore Office Supplies LOS-4410: missing due date; currency assumed CAD ($ with no code)
+Sent to review      Lakeshore Office Supplies LOS-4410: missing due date; $ read as CAD
 Duplicate skipped   Northline Supply INV-20418 is already in the register (row 1)
 Added               Summit Forklift Services SFS-1180, USD 1,240.00, due 2026-11-30
 Run finished        Emails: 6, added: 4, sent to review: 1, duplicates skipped: 1
@@ -76,9 +79,10 @@ and keeps the data. `docker compose down --volumes` deletes it, with the login, 
 |---|---|
 | The 6 sample emails, from zero | 4 added, 1 sent to review, 1 duplicate skipped, in about 2 seconds. Every field matches our Python version of the same job |
 | The same 6 emails again | 6 skipped, nothing added |
-| 7 awkward emails: only a PDF, a newsletter with prices, broken HTML, no sender, an empty email, a number another vendor already used, program code in the text | All 7 sent to review. The code was shown as plain text and did nothing |
-| 19 invoices written in other ways: with a deposit, in different table layouts, in US dollars, with tax on top, with two amounts and no total, a credit note, a statement | 13 added with the right amount, 6 sent to review |
-| Review answered without a date, with a number that is already in the register, with the amount 0 | Came back each time with the reason, and the other answers were kept |
+| 7 awkward emails: only a PDF, a newsletter with prices, broken HTML, no sender, an empty email, a number another vendor already used, program code in the text | 6 sent to review. The broken HTML could still be read and was added with the right details. The code was shown as plain text and did nothing |
+| 153 invoice emails written in other ways: deposits, discounts and credits, US dollars, HTML tables, tax on top, two amounts and no total, one or two kinds of tax, totals that don't add up, dates and payment terms written in many ways, credit notes, statements, paid invoices | 89 added, 64 sent to review. Every row in the register has the same details and note as our Python version of the same job |
+| Review answered without a date, with tax that isn't an amount, with a number that is already in the register, with the amount 0 | Came back each time with the reason, and the other answers were kept |
+| Review with the tax and the invoice date typed in | Saved in the register and in the Excel file, with the note "entered in review: invoice date, tax" |
 | No answer to a review | Reminder sent (tested with a wait of 1 minute instead of 1 day) |
 | Invoice rejected, corrected invoice sent later with the same number | The corrected one was added |
 | Excel file locked during a run | 3 tries, then a line in the run log and an email to the AP lead. The next run saved the file |
@@ -96,8 +100,8 @@ and keeps the data. `docker compose down --volumes` deletes it, with the login, 
 | `test_mail.py` | Sends the test emails and shows what the workflow sent back |
 | `test_emails\` | 6 sample invoice emails: plain text, HTML, payment terms, a missing due date, a duplicate |
 | `output\AP_register.xlsx` | The register after the sample run and the review |
-| `screenshots\` | The workflow after the run, the review form, and the run log with the review, the second sending and the locked Excel file |
-| `video\` | A 67-second recording of the sample run with captions: the run, the review by a person, the register and the run log |
+| `screenshots\` | The workflow after the run, the review form, and the run log with the review, the second sending and the locked Excel file. The form and the run log were taken with the earlier version, without the invoice date, tax and terms |
+| `video\` | A 67-second recording of the sample run with captions: the run, the review by a person, the register and the run log, made with the earlier version, without the invoice date, tax and terms |
 
 ## How a client version would connect
 
@@ -114,6 +118,11 @@ and keeps the data. `docker compose down --volumes` deletes it, with the login, 
 
 - The workflow reads the text of an email, not its attachments. An invoice that is only in a PDF
   goes to a person, with the name of the file.
+- Two settings sit at the top of the step **Read the invoice**. `DEFAULT_CURRENCY` is CAD, so a
+  plain $ counts as Canadian dollars; set it to USD for US dollars. `DATE_ORDER` is empty, so a
+  date like 11/02/2026 is not guessed: an invoice date like that is left out, and a due date like
+  that goes to a person. Set it to DMY or MDY to read such dates day first or month first.
+  25/11/2026 and 11/25/2026 are clear either way.
 - The register is the table in n8n. The Excel file is a plain copy that is written again each
   time, so changes made in Excel are lost.
 - Whoever has the link to a form can answer it, and "Checked by" is what they type. That is why a
